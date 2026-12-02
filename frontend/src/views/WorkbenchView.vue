@@ -6,6 +6,22 @@
         <p class="page-desc">{{ meta.desc }}</p>
       </div>
       <div class="page-actions">
+        <RouterLink
+          v-if="meta.key === 'fertilizer'"
+          class="btn primary rnd-entry-btn"
+          data-testid="fertilizer-mobile-entry"
+          to="/fertilizer/continue"
+        >
+          📱 手机续作入口：N4 分次施肥（计划 40 克 · 第一份已施 15 克 · 剩余 25 克）
+        </RouterLink>
+        <RouterLink
+          v-if="meta.key === 'water'"
+          class="btn primary rnd-entry-btn"
+          data-testid="water-device-entry"
+          to="/waterer/device"
+        >
+          📱 浇水员另一部手机：凭分次施肥凭条离线登记实际出水（第一笔 2 升）
+        </RouterLink>
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
@@ -14,6 +30,9 @@
         </button>
       </div>
     </header>
+
+    <!-- 施肥记录页直接承载分次施肥续作工作台：退出/锁屏后可恢复剩余 25 克 -->
+    <FertilizerRoundPanel v-if="meta.key === 'fertilizer'" />
 
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
@@ -104,6 +123,7 @@ import {
   runAction as applyAction,
 } from '@/api/local-service'
 import type { EntryRow } from '@/data/types'
+import FertilizerRoundPanel from '@/components/FertilizerRoundPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -192,3 +212,19 @@ async function reload() {
 
 onMounted(reload)
 </script>
+
+<style scoped>
+.rnd-entry-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.5;
+  max-width: 100%;
+}
+.rnd-entry-btn + .btn {
+  margin-left: 0;
+}
+:deep(.rnd-panel) {
+  margin: 4px 0 20px;
+}
+</style>
